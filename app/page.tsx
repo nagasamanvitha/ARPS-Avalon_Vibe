@@ -9,6 +9,7 @@ import { ReasoningSidebar } from "@/components/ReasoningSidebar";
 import { ROIActions } from "@/components/ROIActions";
 import { PolicyCompliance } from "@/components/PolicyCompliance";
 import { AuditLog } from "@/components/AuditLog";
+import { RelayStream } from "@/components/RelayStream";
 import { DEMO_RESULT, DEMO_INPUT } from "@/lib/demo-result";
 import type { ARPSResult, SolveInput } from "@/lib/types";
 
@@ -42,10 +43,18 @@ export default function Home() {
     }
   }, []);
 
-  const showDemo = useCallback(() => {
+  const showDemo = useCallback(async () => {
     setError(null);
     setLastInput(DEMO_INPUT);
-    setResult(DEMO_RESULT);
+    try {
+      const res = await fetch("/api/demo", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error("Demo failed");
+      setResult(data as ARPSResult);
+    } catch {
+      setLastInput(DEMO_INPUT);
+      setResult(DEMO_RESULT);
+    }
   }, []);
 
   return (
@@ -132,6 +141,10 @@ export default function Home() {
               />
             </aside>
           )}
+        </div>
+
+        <div className="mt-8 max-w-2xl">
+          <RelayStream />
         </div>
       </main>
 

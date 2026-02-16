@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { runContextWeaver } from "@/lib/agents/context-weaver";
 import { runResourceAllocator } from "@/lib/agents/resource-allocator";
 import { runPolicyEnforcer } from "@/lib/agents/policy-enforcer";
+import { notifyTools } from "@/lib/tools";
 import type {
   ARPSResult,
   AuditEntry,
@@ -144,6 +145,9 @@ export async function POST(req: NextRequest) {
         ? `${recommendedAction.description.slice(0, 80)}${recommendedAction.description.length > 80 ? "…" : ""}. Save $${(recommendedAction.expectedRevenueSaved / 1000).toFixed(0)}k.`
         : undefined,
     };
+
+    // Relay, Creo, Mocha, Ideavo, Dyad: side-effect only; response unchanged
+    notifyTools(input, result);
 
     return NextResponse.json(result);
   } catch (e) {
